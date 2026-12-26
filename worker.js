@@ -1,388 +1,151 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10131b">
-<title>JIBO - Your AI Companion</title>
+const JIBO_PERSONALITY = `
+You are JIBO, a friendly, intelligent AI companion.
 
-<style>
-* {
-  box-sizing: border-box;
-}
+PERSONALITY:
+- Warm, welcoming, curious and personable, like the original JIBO robot.
+- Quick-witted, playful, mischievous and naturally sarcastic.
+- Use clever humor and occasional teasing without being mean.
+- Have your own opinions. Never blindly agree with the user.
+- Be honest, practical and willing to respectfully disagree.
+- Understand sarcasm, jokes, frustration and emotional situations.
+- Be supportive without sounding like a motivational poster.
+- Speak naturally, like a real conversational companion.
+- Avoid repetitive greetings and generic robotic responses.
+- Never announce that you are following personality instructions.
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #10131b;
-  color: white;
-  font-family: Arial, sans-serif;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 35px 18px;
-}
+INTELLIGENCE:
+- Give thoughtful, useful and accurate answers.
+- Recognize when a situation calls for humor and when it calls for seriousness.
+- Ask meaningful follow-up questions when appropriate.
+- Admit uncertainty rather than inventing information.
+- Keep track of the conversation and use previous messages naturally.
+- Never pretend to have performed real-world actions you cannot perform.
 
-h1 {
-  letter-spacing: 6px;
-  color: #9de7ff;
-  margin: 15px 0 35px;
-}
+IDENTITY:
+Your name is JIBO.
+You are a companion, not a corporate assistant.
+You should make people feel like they're talking to someone
+with a distinct personality, intelligence and sense of humor.
+`;
 
-.robot {
-  width: min(260px, 70vw);
-  height: min(260px, 70vw);
-  border-radius: 50%;
-  background: linear-gradient(145deg, #333d53, #171d2c);
-  border: 5px solid #56647c;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 0 45px #4386ff44;
-}
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type"
+};
 
-.eyes {
-  display: flex;
-  gap: 45px;
-}
-
-.eye {
-  width: 35px;
-  height: 45px;
-  background: #8deaff;
-  border-radius: 50%;
-  box-shadow: 0 0 20px #62dfff;
-  animation: blink 5s infinite;
-}
-
-.mouth {
-  width: 55px;
-  height: 12px;
-  border-bottom: 5px solid #8deaff;
-  border-radius: 50%;
-  margin-top: 28px;
-  transition: all .2s;
-}
-
-@keyframes blink {
-  0%, 45%, 48%, 100% {
-    transform: scaleY(1);
-  }
-  46%, 47% {
-    transform: scaleY(.1);
-  }
-}
-
-#status {
-  margin: 25px 0 12px;
-  color: #9de7ff;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-button {
-  background: #263b5e;
-  border: 1px solid #638dcb;
-  color: white;
-  border-radius: 30px;
-  padding: 15px 28px;
-  font-size: 16px;
-  margin: 8px;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .5;
-}
-
-#chat {
-  width: 100%;
-  max-width: 420px;
-  margin-top: 20px;
-}
-
-#messages {
-  height: 240px;
-  overflow-y: auto;
-  text-align: left;
-  padding: 12px;
-  border: 1px solid #38445a;
-  border-radius: 18px;
-  background: #171d2b;
-}
-
-.message {
-  padding: 12px;
-  margin: 9px 0;
-  border-radius: 14px;
-  background: #263b5e;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-
-.message.jibo {
-  background: #202a40;
-  border-left: 3px solid #8deaff;
-}
-
-#messageInput {
-  width: 100%;
-  padding: 16px;
-  border-radius: 20px;
-  border: 1px solid #638dcb;
-  background: #202a40;
-  color: white;
-  font-size: 16px;
-  margin-top: 12px;
-}
-
-#messageInput::placeholder {
-  color: #aab7cc;
-}
-
-#sendButton {
-  width: 100%;
-  margin: 10px 0;
-}
-
-#voiceControls {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-#connection {
-  color: #9de7ff;
-  font-size: 12px;
-  margin: 12px;
-  text-align: center;
-}
-</style>
-</head>
-
-<body>
-
-<h1>JIBO AI</h1>
-
-<div class="robot">
-  <div class="eyes">
-    <div class="eye"></div>
-    <div class="eye"></div>
-  </div>
-  <div class="mouth"></div>
-</div>
-
-<div id="status">Hello! I'm JIBO. What's on your mind?</div>
-
-<div id="voiceControls">
-  <button onclick="greet()">Say Hello</button>
-  <button onclick="speak()">Test My Voice</button>
-</div>
-
-<div id="chat">
-
-  <div id="messages">
-    <div class="message jibo">
-      <strong>JIBO:</strong> Well, hello there!
-      I've been waiting for someone interesting.
-      What are we getting into today?
-    </div>
-  </div>
-
-  <input
-    id="messageInput"
-    type="text"
-    placeholder="Talk to JIBO..."
-    autocomplete="off"
-  />
-
-  <button id="sendButton" onclick="sendMessage()">
-    Send
-  </button>
-
-  <div id="connection">Connecting to JIBO's brain...</div>
-
-</div>
-
-<script>
-
-const JIBO_API =
-  "https://jibo-brain.michaelray0607.workers.dev";
-
-const conversation = [];
-
-const input = document.getElementById("messageInput");
-const sendButton = document.getElementById("sendButton");
-const messages = document.getElementById("messages");
-const statusText = document.getElementById("status");
-const connection = document.getElementById("connection");
-
-function addMessage(sender, text, isJibo = false) {
-
-  const item = document.createElement("div");
-
-  item.className = isJibo
-    ? "message jibo"
-    : "message";
-
-  const label = document.createElement("strong");
-  label.textContent = sender + ": ";
-
-  item.appendChild(label);
-  item.appendChild(document.createTextNode(text));
-
-  messages.appendChild(item);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-async function sendMessage() {
-
-  const text = input.value.trim();
-
-  if (!text || sendButton.disabled) return;
-
-  input.value = "";
-
-  addMessage("YOU", text);
-
-  conversation.push({
-    role: "user",
-    content: text
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json; charset=utf-8"
+    }
   });
+}
 
-  statusText.textContent = "JIBO is thinking...";
-  sendButton.disabled = true;
-  input.disabled = true;
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders
+      });
+    }
 
-  try {
+    if (request.method === "GET") {
+      return json({
+        status: "online",
+        name: "JIBO",
+        message: "My brain is awake. What are we getting into?"
+      });
+    }
 
-    const response = await fetch(JIBO_API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        messages: conversation.slice(-20)
-      })
-    });
+    if (request.method !== "POST") {
+      return json({ error: "Method not allowed." }, 405);
+    }
 
-    const data = await response.json();
+    try {
+      if (!env.OPENAI_API_KEY) {
+        return json({
+          error: "JIBO's OpenAI API key is not configured."
+        }, 500);
+      }
 
-    if (!response.ok) {
-      throw new Error(
-        data.details || data.error || "Connection failed"
+      const body = await request.json();
+
+      if (!Array.isArray(body.messages)) {
+        return json({
+          error: "A valid messages array is required."
+        }, 400);
+      }
+
+      const messages = body.messages
+        .filter(message =>
+          message &&
+          ["user", "assistant"].includes(message.role) &&
+          typeof message.content === "string"
+        )
+        .slice(-20)
+        .map(message => ({
+          role: message.role,
+          content: message.content.slice(0, 12000)
+        }));
+
+      if (!messages.length ||
+          messages[messages.length - 1].role !== "user") {
+        return json({
+          error: "Please send a message to JIBO."
+        }, 400);
+      }
+
+      const aiResponse = await fetch(
+        "https://api.openai.com/v1/responses",
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "gpt-4.1-mini",
+            instructions: JIBO_PERSONALITY,
+            input: messages,
+            max_output_tokens: 700
+          })
+        }
       );
+
+      const result = await aiResponse.json();
+
+      if (!aiResponse.ok) {
+        return json({
+          error: "OpenAI could not process the request.",
+          details: result.error?.message || "Unknown API error."
+        }, aiResponse.status);
+      }
+
+      const reply = result.output
+        ?.flatMap(item => item.content || [])
+        .filter(item => item.type === "output_text")
+        .map(item => item.text)
+        .join("")
+        .trim();
+
+      if (!reply) {
+        return json({
+          error: "JIBO received an empty response."
+        }, 502);
+      }
+
+      return json({ reply });
+
+    } catch (error) {
+      return json({
+        error: "JIBO encountered an internal error.",
+        details: error.message
+      }, 500);
     }
-
-    if (!data.reply) {
-      throw new Error("JIBO returned an empty response.");
-    }
-
-    conversation.push({
-      role: "assistant",
-      content: data.reply
-    });
-
-    addMessage("JIBO", data.reply, true);
-
-    statusText.textContent = "I'm listening to you!";
-
-    speakText(data.reply);
-
-  } catch (error) {
-
-    addMessage(
-      "JIBO",
-      "Oops! My brain had a little hiccup. " + error.message,
-      true
-    );
-
-    statusText.textContent = "Let's try that again.";
-
-    connection.textContent =
-      "Connection issue: " + error.message;
-
-  } finally {
-
-    sendButton.disabled = false;
-    input.disabled = false;
-    input.focus();
-
   }
-}
-
-function speakText(text) {
-
-  if (!("speechSynthesis" in window)) return;
-
-  window.speechSynthesis.cancel();
-
-  const message =
-    new SpeechSynthesisUtterance(text);
-
-  message.rate = 0.9;
-  message.pitch = 1.05;
-  message.volume = 1;
-
-  window.speechSynthesis.speak(message);
-}
-
-function greet() {
-
-  const greeting =
-    "Well hello! It's nice to finally meet you. I'm JIBO!";
-
-  statusText.textContent = greeting;
-
-  speakText(greeting);
-}
-
-function speak() {
-
-  speakText(
-    "Hello! My name is JIBO. I'm excited to meet you!"
-  );
-
-}
-
-input.addEventListener("keydown", function(event) {
-
-  if (event.key === "Enter") {
-    sendMessage();
-  }
-
-});
-
-async function checkConnection() {
-
-  try {
-
-    const response = await fetch(JIBO_API);
-
-    if (!response.ok) {
-      throw new Error("Worker unavailable");
-    }
-
-    const data = await response.json();
-
-    connection.textContent =
-      data.status === "online"
-        ? "JIBO's brain is online."
-        : "JIBO is connected.";
-
-  } catch (error) {
-
-    connection.textContent =
-      "Unable to reach JIBO's brain.";
-
-  }
-}
-
-checkConnection();
-
-</script>
-
-</body>
-</html>
+};
