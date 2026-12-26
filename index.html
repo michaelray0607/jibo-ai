@@ -146,7 +146,165 @@ button {
 
 button:active { background: #41669b; }
 
-</style>
+
+#chat {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 24px;
+}
+
+#messages {
+  max-height: 240px;
+  overflow-y: auto;
+  text-align: left;
+  padding: 12px;
+  color: #ffffff;
+}
+
+.message {
+  padding: 10px 14px;
+  margin: 8px 0;
+  border-radius: 14px;
+  background: #263b5e;
+  overflow-wrap: anywhere;
+}
+
+<div id="chat">
+  <div id="messages">
+    <div class="message">
+      JIBO: Well, hello there! What are we getting into today?
+    </div>
+  
+const JIBO_API =
+  "https://jibo-brain.michaelray0607.workers.dev";
+
+const conversation = [];
+
+function addMessage(sender, text) {
+  const messages = document.getElementById("messages");
+  const item = document.createElement("div");
+
+  item.className = "message";
+  item.textContent = sender + ": " + text;
+
+  messages.appendChild(item);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById("messageInput");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  input.value = "";
+  addMessage("YOU", text);
+
+  conversation.push({
+    role: "user",
+    content: text
+  });
+
+  document.getElementById("status").textContent =
+    "JIBO is thinking...";
+
+  try {
+    const response = await fetch(JIBO_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.details || data.error || "Connection failed");
+    }
+
+    const reply = data.reply;
+
+    addMessage("JIBO", reply);
+
+    conversation.push({
+      role: "assistant",
+      content: reply
+    });
+
+    document.getElementById("status").textContent =
+      "I'm listening!";
+
+    speakText(reply);
+
+  } catch (error) {
+    addMessage("JIBO", "Oops! My brain had a little hiccup.");
+    document.getElementById("status").textContent =
+      "Connection problem: " + error.message;
+  }
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const message = new SpeechSynthesisUtterance(text);
+  message.rate = 0.9;
+  message.pitch = 1.05;
+
+  window.speechSynthesis.speak(message);
+}
+
+function greet() {
+  const greeting = "It's nice to meet you! I'm JIBO.";
+  document.getElementById("status").textContent = greeting;
+  speakText(greeting);
+}
+
+function speak() {
+  speakText(
+    "Hello! My name is JIBO. I'm excited to meet you!"
+  );
+}
+
+document.getElementById("messageInput")
+  .addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      sendMessage();
+    }
+  });
+
+
+  <input
+    id="messageInput"
+    type="text"
+    placeholder="Talk to JIBO..."
+  />
+
+  <button id="sendButton" onclick="sendMessage()">
+    Send
+  </button>
+</div>
+
+#messageInput {
+  width: 100%;
+  padding: 15px;
+  border-radius: 20px;
+  border: 1px solid #638dcb;
+  background: #202a40;
+  color: white;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+#sendButton {
+  width: 100%;
+  margin-top: 10px;
+}
+ </style> 
 
 </head>
 
