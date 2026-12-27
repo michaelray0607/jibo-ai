@@ -100,6 +100,56 @@ function addMessage(sender, text, isJibo = false) {
 }
 
 async function sendMessage() {
+    const text = input.value.trim();
+    if (!text || sendButton.disabled) return;
+
+    input.value = "";
+    addMessage("You", text);
+    conversation.push({ role: "user", content: text });
+
+    sendButton.disabled = true;
+    statusText.textContent = "JIBO is thinking...";
+
+    try {
+        const response = await fetch(JIBO_API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: conversation })
+        });
+
+        let data;
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("Worker returned something other than JSON. HTTP " + response.status);
+        }
+
+        if (!response.ok) {
+            throw new Error(data.details || data.error || "HTTP " + response.status);
+        }
+
+        if (!data.reply) {
+            throw new Error("JIBO returned no reply.");
+        }
+
+        conversation.push({ role: "assistant", content: data.reply });
+        addMessage("JIBO", data.reply);
+        statusText.textContent = "JIBO is online.";
+
+        try {
+            speakText(data.reply);
+        } catch (voiceError) {
+            statusText.textContent = "JIBO answered, but voice failed.";
+        }
+
+    } catch (error) {
+        addMessage("JIBO", "Connection issue: " + error.message);
+        statusText.textContent = "Connection problem.";
+    } finally {
+        sendButton.disabled = false;
+        input.focus();
+    }
+}
   const text = input.value.trim();
   if (!text || sendButton.disabled) return;
   input.value = "";
